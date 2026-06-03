@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Info Cuaca Lengkap</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            min-height: 100vh;
+            margin: 0;
+            padding: 30px 16px;
+            color: #ffffff;
+            background:
+                radial-gradient(circle at top left, rgba(255,255,255,0.35), transparent 28%),
+                linear-gradient(135deg, #0f172a, #2563eb, #38bdf8, #14b8a6);
+            background-size: 300% 300%;
+            animation: gerakBackground 12s ease infinite;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        @keyframes gerakBackground {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .app-wrapper {
+            width: 100%;
+            max-width: 760px;
+            padding: 28px;
+            border-radius: 28px;
+            background: rgba(255, 255, 255, 0.16);
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            box-shadow: 0 25px 60px rgba(15, 23, 42, 0.38);
+            backdrop-filter: blur(18px);
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 7px 14px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.22);
+            font-size: 0.85rem;
+            letter-spacing: 0.5px;
+            margin-bottom: 12px;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: clamp(2rem, 5vw, 3.2rem);
+            letter-spacing: 1px;
+        }
+
+        .subtitle {
+            margin-top: 10px;
+            color: rgba(255, 255, 255, 0.86);
+            line-height: 1.5;
+        }
+
+        .input-container {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-bottom: 18px;
+        }
+
+        input[type="text"] {
+            flex: 1;
+            min-width: 230px;
+            padding: 13px 15px;
+            border: none;
+            outline: none;
+            border-radius: 14px;
+            font-size: 1rem;
+            color: #0f172a;
+            background: rgba(255, 255, 255, 0.92);
+            box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.08);
+        }
+
+        button {
+            padding: 13px 18px;
+            background: linear-gradient(135deg, #f59e0b, #f97316);
+            color: white;
+            border: none;
+            border-radius: 14px;
+            cursor: pointer;
+            font-weight: bold;
+            box-shadow: 0 12px 25px rgba(249, 115, 22, 0.35);
+            transition: 0.25s ease;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 16px 30px rgba(249, 115, 22, 0.45);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.22);
+            box-shadow: none;
+            border: 1px solid rgba(255, 255, 255, 0.35);
+        }
+
+        #hasil {
+            display: none;
+            margin-top: 22px;
+            padding: 24px;
+            border-radius: 24px;
+            background: rgba(255, 255, 255, 0.94);
+            color: #0f172a;
+            box-shadow: 0 18px 40px rgba(15, 23, 42, 0.28);
+        }
+
+        .weather-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            border-bottom: 1px solid #e5e7eb;
+            padding-bottom: 16px;
+            margin-bottom: 16px;
+        }
+
+        .weather-icon {
+            width: 96px;
+            height: 96px;
+            border-radius: 24px;
+            background: linear-gradient(135deg, #dbeafe, #cffafe);
+        }
+
+        .suhu-besar {
+            font-size: clamp(3rem, 9vw, 4.8rem);
+            font-weight: 800;
+            margin: 6px 0 0 0;
+            line-height: 1;
+            color: #0f172a;
+        }
+
+        .deskripsi-cuaca {
+            text-transform: capitalize;
+            color: #475569;
+            font-style: italic;
+            margin-top: 8px;
+        }
+
+        .kota-title {
+            margin: 0;
+            font-size: 1.4rem;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        td {
+            padding: 11px 0;
+            border-bottom: 1px solid #eef2f7;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        .label-kolom {
+            color: #64748b;
+        }
+
+        .nilai-kolom {
+            font-weight: bold;
+            text-align: right;
+            color: #0f172a;
+        }
+
+        .loading, .error {
+            text-align: center;
+            font-weight: bold;
+        }
+
+        .error {
+            color: #dc2626;
+        }
+
+        .footer-note {
+            text-align: center;
+            margin-top: 18px;
+            font-size: 0.86rem;
+            color: rgba(255, 255, 255, 0.75);
+        }
+
+        @media (max-width: 560px) {
+            .app-wrapper {
+                padding: 20px;
+            }
+
+            .weather-top {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <main class="app-wrapper">
+        <section class="header">
+            <span class="badge">PRAKTIKUM 1</span>
+            <h1>Info Cuaca Lengkap</h1>
+            <p class="subtitle">Program geolokasi perangkat, informasi negara, dan informasi cuaca berdasarkan nama kota atau lokasi saat ini.</p>
+        </section>
+
+        <div class="input-container">
+            <input type="text" id="kota" placeholder="Masukkan nama kota... contoh: Jayapura" />
+            <button onclick="ambilCuaca()">Lihat Cuaca</button>
+            <button class="btn-secondary" onclick="ambilLokasiSaya()">Pakai Lokasi Saya</button>
+        </div>
+
+        <div id="hasil"></div>
+        <p class="footer-note">Masukkan nama kota, lalu tekan tombol atau Enter.</p>
+    </main>
+
+    <script>
+        const apiKey = "a75ff188b83d125db1d3aece1cd4813c";
+        const inputKota = document.getElementById("kota");
+        const hasilDiv = document.getElementById("hasil");
+
+        inputKota.addEventListener("keydown", function(event) {
+            if (event.key === "Enter") {
+                ambilCuaca();
+            }
+        });
+
+        function tampilkanLoading() {
+            hasilDiv.style.display = "block";
+            hasilDiv.innerHTML = `<p class="loading">Sedang mengambil data cuaca...</p>`;
+        }
+
+        function ambilCuaca() {
+            const namaKota = inputKota.value.trim();
+            if (!namaKota) {
+                alert("Silakan masukkan nama kota terlebih dahulu!");
+                return;
+            }
+
+            tampilkanLoading();
+            const url = `https://api.openweathermap.org/data/2.5/weather?q=${namaKota}&units=metric&appid=${apiKey}&lang=id`;
+            prosesDataCuaca(url);
+        }
+
+        function ambilLokasiSaya() {
+            if (!navigator.geolocation) {
+                alert("Browser kamu tidak mendukung fitur geolokasi.");
+                return;
+            }
+
+            tampilkanLoading();
+            navigator.geolocation.getCurrentPosition(
+                function(posisi) {
+                    const lat = posisi.coords.latitude;
+                    const lon = posisi.coords.longitude;
+                    const url = `https://api.openweathermap.org/data/2.5/weather?lat=${lat}&lon=${lon}&units=metric&appid=${apiKey}&lang=id`;
+                    prosesDataCuaca(url, lat, lon);
+                },
+                function() {
+                    hasilDiv.style.display = "block";
+                    hasilDiv.innerHTML = `<p class="error">Izin lokasi ditolak atau lokasi tidak dapat dibaca.</p>`;
+                }
+            );
+        }
+
+        function prosesDataCuaca(url, lat = null, lon = null) {
+            fetch(url)
+                .then((response) => {
+                    if (!response.ok) throw new Error("Kota tidak ditemukan atau koneksi bermasalah!");
+                    return response.json();
+                })
+                .then((data) => {
+                    tampilkanHasil(data, lat, lon);
+                })
+                .catch((error) => {
+                    hasilDiv.innerHTML = `<p class="error">${error.message}</p>`;
+                });
+        }
+
+        function arahMataAngin(derajat) {
+            const arah = ["Utara", "Timur Laut", "Timur", "Tenggara", "Selatan", "Barat Daya", "Barat", "Barat Laut"];
+            return arah[Math.round(derajat / 45) % 8];
+        }
+
+        function tampilkanHasil(data, lat, lon) {
+            const nama = data.name;
+            const negara = data.sys.country;
+            const suhu = Math.round(data.main.temp);
+            const cuaca = data.weather[0].description;
+            const icon = data.weather[0].icon;
+            const suhuMin = Math.round(data.main.temp_min);
+            const suhuMax = Math.round(data.main.temp_max);
+            const kelembaban = data.main.humidity;
+            const tekanan = data.main.pressure;
+            const kecAngin = data.wind.speed;
+            const arahAngin = data.wind.deg ?? 0;
+            const awan = data.clouds.all;
+            const visibilitas = (data.visibility / 1000).toFixed(1);
+            const koordinat = lat && lon ? `${lat.toFixed(4)}, ${lon.toFixed(4)}` : `${data.coord.lat}, ${data.coord.lon}`;
+
+            hasilDiv.style.display = "block";
+            hasilDiv.innerHTML = `
+                <div class="weather-top">
+                    <div>
+                        <h3 class="kota-title">Kota ${nama}, ${negara}</h3>
+                        <div class="suhu-besar">${suhu}°C</div>
+                        <div class="deskripsi-cuaca">${cuaca}</div>
+                    </div>
+                    <img class="weather-icon" src="https://openweathermap.org/img/wn/${icon}@2x.png" alt="Ikon cuaca" />
+                </div>
+
+                <table>
+                    <tr>
+                        <td class="label-kolom">Koordinat</td>
+                        <td class="nilai-kolom">${koordinat}</td>
+                    </tr>
+                    <tr>
+                        <td class="label-kolom">Suhu Min - Max</td>
+                        <td class="nilai-kolom">${suhuMin}°C - ${suhuMax}°C</td>
+                    </tr>
+                    <tr>
+                        <td class="label-kolom">Kelembaban</td>
+                        <td class="nilai-kolom">${kelembaban}%</td>
+                    </tr>
+                    <tr>
+                        <td class="label-kolom">Tekanan</td>
+                        <td class="nilai-kolom">${tekanan} mb</td>
+                    </tr>
+                    <tr>
+                        <td class="label-kolom">Kecepatan Angin</td>
+                        <td class="nilai-kolom">${kecAngin} m/s</td>
+                    </tr>
+                    <tr>
+                        <td class="label-kolom">Arah Angin</td>
+                        <td class="nilai-kolom">${arahAngin}° (${arahMataAngin(arahAngin)})</td>
+                    </tr>
+                    <tr>
+                        <td class="label-kolom">Tutupan Awan</td>
+                        <td class="nilai-kolom">${awan}%</td>
+                    </tr>
+                    <tr>
+                        <td class="label-kolom">Jarak Pandang</td>
+                        <td class="nilai-kolom">${visibilitas} km</td>
+                    </tr>
+                </table>
+            `;
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>API Lokasi dan IP</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Arial, sans-serif;
+      color: #ffffff;
+      text-align: center;
+      background:
+        radial-gradient(circle at top left, rgba(255,255,255,0.35), transparent 25%),
+        linear-gradient(135deg, #0f172a, #2563eb, #06b6d4, #14b8a6);
+      background-size: 300% 300%;
+      animation: gerakBackground 12s ease infinite;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 25px;
+    }
+
+    @keyframes gerakBackground {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    .container {
+      width: 100%;
+      max-width: 900px;
+      padding: 30px;
+      border-radius: 28px;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      box-shadow: 0 25px 60px rgba(15, 23, 42, 0.45);
+      backdrop-filter: blur(18px);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 8px 15px;
+      margin-bottom: 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.22);
+      font-size: 0.85rem;
+      letter-spacing: 0.8px;
+    }
+
+    h2 {
+      margin: 0 0 12px;
+      font-size: clamp(1.8rem, 4vw, 2.8rem);
+      line-height: 1.25;
+    }
+
+    blockquote {
+      margin: 16px auto;
+      max-width: 760px;
+      padding: 15px 18px;
+      border-left: 5px solid #facc15;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.14);
+      color: rgba(255, 255, 255, 0.9);
+      line-height: 1.6;
+    }
+
+    .desc {
+      color: rgba(255, 255, 255, 0.86);
+      margin-bottom: 20px;
+    }
+
+    button {
+      padding: 14px 22px;
+      border: none;
+      border-radius: 16px;
+      cursor: pointer;
+      font-size: 1rem;
+      font-weight: bold;
+      color: #ffffff;
+      background: linear-gradient(135deg, #f59e0b, #f97316);
+      box-shadow: 0 14px 30px rgba(249, 115, 22, 0.4);
+      transition: 0.25s ease;
+    }
+
+    button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 18px 34px rgba(249, 115, 22, 0.5);
+    }
+
+    .result-wrapper {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+      margin-top: 24px;
+    }
+
+    .info-card {
+      min-height: 100px;
+      padding: 18px;
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.92);
+      color: #0f172a;
+      box-shadow: 0 14px 30px rgba(15, 23, 42, 0.25);
+      text-align: left;
+    }
+
+    .info-card h3 {
+      margin: 0 0 10px;
+      font-size: 1.05rem;
+      color: #2563eb;
+    }
+
+    .info-card p {
+      margin: 0;
+      line-height: 1.6;
+      color: #334155;
+      font-weight: 600;
+    }
+
+    #map {
+      width: 100%;
+      min-height: 420px;
+      margin-top: 18px;
+      overflow: hidden;
+      border-radius: 24px;
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.32);
+      box-shadow: 0 18px 42px rgba(15, 23, 42, 0.35);
+    }
+
+    #map iframe {
+      width: 100%;
+      height: 420px;
+      border: 0;
+      display: block;
+    }
+
+    .map-placeholder {
+      height: 420px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      color: rgba(255, 255, 255, 0.85);
+      font-weight: bold;
+    }
+
+    .footer-note {
+      margin-top: 16px;
+      color: rgba(255, 255, 255, 0.75);
+      font-size: 0.85rem;
+    }
+
+    @media (max-width: 700px) {
+      body {
+        padding: 16px;
+      }
+
+      .container {
+        padding: 22px;
+      }
+
+      .result-wrapper {
+        grid-template-columns: 1fr;
+      }
+
+      button {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <span class="badge">PRAKTIKUM GEOLOKASI</span>
+
+    <h2>Mengambil Data Geolokasi dengan API Google Maps dan Alamat IP</h2>
+
+    <blockquote>
+      Mengambil data geolokasi berupa koordinat perangkat, menampilkan peta dari Google Maps,
+      dan mengambil alamat IP perangkat menggunakan API ipify.org.
+    </blockquote>
+
+    <p class="desc">Klik tombol di bawah untuk melihat lokasi kamu di peta dan alamat IP perangkat.</p>
+
+    <button onclick="getLocation()">Dapatkan Koordinat dan IP Perangkat</button>
+
+    <section class="result-wrapper">
+      <div class="info-card">
+        <h3>Data Lokasi</h3>
+        <p id="lokasi">Belum ada data lokasi.</p>
+      </div>
+
+      <div class="info-card">
+        <h3>Alamat IP</h3>
+        <p id="ip">Belum ada data IP.</p>
+      </div>
+    </section>
+
+    <div id="map">
+      <div class="map-placeholder">Peta akan muncul setelah tombol diklik.</div>
+    </div>
+
+    <p class="footer-note">Pastikan browser mengizinkan akses lokasi agar peta dapat ditampilkan.</p>
+  </main>
+
+  <script>
+    const lokasi = document.getElementById("lokasi");
+    const ip = document.getElementById("ip");
+    const map = document.getElementById("map");
+
+    function getLocation() {
+      lokasi.innerHTML = "Sedang mengambil lokasi...";
+      ip.innerText = "Sedang mengambil IP...";
+      map.innerHTML = `<div class="map-placeholder">Memuat peta lokasi...</div>`;
+
+      if (!navigator.geolocation) {
+        lokasi.innerText = "Browser tidak mendukung geolokasi.";
+        return;
+      }
+
+      navigator.geolocation.getCurrentPosition(
+        function(pos) {
+          const lat = pos.coords.latitude;
+          const lon = pos.coords.longitude;
+          const akurasi = pos.coords.accuracy;
+
+          lokasi.innerHTML = `
+            Latitude: ${lat}<br>
+            Longitude: ${lon}<br>
+            Akurasi: ${Math.round(akurasi)} meter
+          `;
+
+          map.innerHTML = `
+            <iframe
+              src="https://maps.google.com/maps?q=${lat},${lon}&z=15&output=embed"
+              allowfullscreen
+              loading="lazy">
+            </iframe>
+          `;
+        },
+        function() {
+          lokasi.innerText = "Tidak bisa mengambil lokasi. Izinkan akses lokasi pada browser kamu.";
+          map.innerHTML = `<div class="map-placeholder">Lokasi gagal diambil.</div>`;
+        }
+      );
+
+      fetch("https://api.ipify.org?format=json")
+        .then(function(res) {
+          return res.json();
+        })
+        .then(function(data) {
+          ip.innerText = "IP Anda: " + data.ip;
+        })
+        .catch(function() {
+          ip.innerText = "Gagal mengambil IP.";
+        });
+    }
+  </script>
+</body>
+</html>

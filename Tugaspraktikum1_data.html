@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Info Negara</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 30px;
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #dbeafe, #f8fafc);
+      color: #222;
+    }
+
+    .container {
+      max-width: 950px;
+      margin: auto;
+      padding: 28px;
+      background-color: #ffffff;
+      border-radius: 18px;
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12);
+      text-align: center;
+      border-top: 6px solid #2563eb;
+    }
+
+    .judul-box {
+      margin-bottom: 22px;
+    }
+
+    .label-api {
+      display: inline-block;
+      padding: 6px 12px;
+      margin-bottom: 10px;
+      background-color: #eff6ff;
+      color: #1d4ed8;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: bold;
+    }
+
+    h2 {
+      margin: 0;
+      color: #1e3a8a;
+      font-size: 28px;
+    }
+
+    .deskripsi {
+      color: #555;
+      margin: 12px auto 0;
+      max-width: 680px;
+      line-height: 1.6;
+    }
+
+    .input-box {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin: 22px auto;
+      max-width: 520px;
+    }
+
+    input {
+      flex: 1;
+      padding: 12px;
+      border: 1px solid #b6c6e3;
+      border-radius: 8px;
+      font-size: 15px;
+      outline: none;
+    }
+
+    input:focus {
+      border-color: #2563eb;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
+
+    button {
+      padding: 12px 20px;
+      background-color: #2563eb;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 15px;
+      font-weight: bold;
+    }
+
+    button:hover {
+      background-color: #1e40af;
+    }
+
+    #result {
+      margin-top: 20px;
+    }
+
+    .country-card {
+      width: 90%;
+      margin: 25px auto 0;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid #dbe3f0;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+      background-color: #ffffff;
+      text-align: left;
+    }
+
+    .country-header {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      padding: 18px;
+      background: linear-gradient(135deg, #2563eb, #60a5fa);
+      color: white;
+    }
+
+    .country-header img {
+      width: 120px;
+      max-height: 75px;
+      object-fit: cover;
+      border: 2px solid white;
+      border-radius: 6px;
+      background-color: white;
+    }
+
+    .country-header h3 {
+      margin: 0;
+      font-size: 24px;
+    }
+
+    .country-header p {
+      margin: 5px 0 0;
+      color: #eaf2ff;
+    }
+
+    .media-box {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      padding: 18px;
+      background-color: #f8fafc;
+      border-bottom: 1px solid #e5e7eb;
+    }
+
+    .media-item {
+      padding: 15px;
+      border: 1px solid #dbe3f0;
+      border-radius: 12px;
+      background-color: white;
+      text-align: center;
+    }
+
+    .media-item h4 {
+      margin: 0 0 12px;
+      color: #1d4ed8;
+    }
+
+    .lambang-img {
+      max-width: 120px;
+      max-height: 130px;
+      object-fit: contain;
+    }
+
+    .map-frame {
+      width: 100%;
+      height: 230px;
+      border: 0;
+      border-radius: 10px;
+    }
+
+    .kosong {
+      color: #777;
+      font-style: italic;
+      margin: 25px 0;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th, td {
+      padding: 12px 15px;
+      border-bottom: 1px solid #e5e7eb;
+      text-align: left;
+    }
+
+    th {
+      width: 35%;
+      background-color: #f8fafc;
+      color: #1d4ed8;
+    }
+
+    tr:last-child th,
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .error {
+      color: #b91c1c;
+      font-weight: bold;
+      background-color: #fee2e2;
+      padding: 12px;
+      border-radius: 8px;
+      width: 80%;
+      margin: 20px auto;
+    }
+
+    .loading {
+      color: #1d4ed8;
+      font-weight: bold;
+      background-color: #eff6ff;
+      padding: 12px;
+      border-radius: 8px;
+      width: 80%;
+      margin: 20px auto;
+    }
+
+    @media (max-width: 700px) {
+      body {
+        padding: 15px;
+      }
+
+      .container {
+        padding: 20px;
+      }
+
+      .input-box {
+        flex-direction: column;
+      }
+
+      button {
+        width: 100%;
+      }
+
+      .country-card {
+        width: 100%;
+      }
+
+      .country-header {
+        flex-direction: column;
+        text-align: center;
+      }
+
+      .media-box {
+        grid-template-columns: 1fr;
+      }
+
+      th, td {
+        display: block;
+        width: 100%;
+      }
+
+      th {
+        border-bottom: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="judul-box">
+      <span class="label-api">REST COUNTRIES API</span>
+      <h2>Cari Informasi Negara</h2>
+      <p class="deskripsi">
+        Program sederhana untuk menampilkan informasi negara seperti nama resmi, ibu kota,
+        populasi, wilayah, bahasa, mata uang, bendera, lambang negara, dan peta lokasi.
+      </p>
+    </div>
+
+    <div class="input-box">
+      <input id="countryInput" placeholder="Contoh: Indonesia" />
+      <button onclick="cariNegara()">Cari</button>
+    </div>
+
+    <div id="result"></div>
+  </div>
+
+  <script>
+    const inputNegara = document.getElementById("countryInput");
+    const result = document.getElementById("result");
+
+    inputNegara.addEventListener("keydown", function(event) {
+      if (event.key === "Enter") {
+        cariNegara();
+      }
+    });
+
+    function cariNegara() {
+      const nama = inputNegara.value.trim();
+
+      if (!nama) {
+        alert("Masukkan nama negara terlebih dahulu.");
+        return;
+      }
+
+      result.innerHTML = `<p class="loading">Sedang mencari data negara...</p>`;
+
+      fetch(`https://restcountries.com/v3.1/name/${encodeURIComponent(nama)}`)
+        .then(function(res) {
+          if (!res.ok) {
+            throw new Error("Negara tidak ditemukan.");
+          }
+          return res.json();
+        })
+        .then(function(data) {
+          const d = data[0];
+          const bahasa = d.languages ? Object.values(d.languages).join(", ") : "Tidak tersedia";
+          const ibuKota = d.capital ? d.capital.join(", ") : "Tidak tersedia";
+          const subwilayah = d.subregion || "Tidak tersedia";
+          const mataUang = d.currencies ? Object.values(d.currencies).map(function(item) {
+            return item.name + " (" + item.symbol + ")";
+          }).join(", ") : "Tidak tersedia";
+
+          const lat = d.latlng ? d.latlng[0] : 0;
+          const lon = d.latlng ? d.latlng[1] : 0;
+          const lambang = d.coatOfArms && d.coatOfArms.svg
+            ? `<img class="lambang-img" src="${d.coatOfArms.svg}" alt="Lambang ${d.name.common}">`
+            : `<p class="kosong">Lambang negara tidak tersedia.</p>`;
+
+          result.innerHTML = `
+            <div class="country-card">
+              <div class="country-header">
+                <img src="${d.flags.svg}" alt="Bendera ${d.name.common}">
+                <div>
+                  <h3>${d.name.common}</h3>
+                  <p>${d.name.official}</p>
+                </div>
+              </div>
+
+              <div class="media-box">
+                <div class="media-item">
+                  <h4>Lambang Negara</h4>
+                  ${lambang}
+                </div>
+
+                <div class="media-item">
+                  <h4>Peta Lokasi</h4>
+                  <iframe
+                    class="map-frame"
+                    src="https://maps.google.com/maps?q=${lat},${lon}&z=4&output=embed"
+                    allowfullscreen>
+                  </iframe>
+                </div>
+              </div>
+
+              <table>
+                <tr>
+                  <th>Nama Negara</th>
+                  <td>${d.name.common}</td>
+                </tr>
+                <tr>
+                  <th>Nama Resmi</th>
+                  <td>${d.name.official}</td>
+                </tr>
+                <tr>
+                  <th>Ibu Kota</th>
+                  <td>${ibuKota}</td>
+                </tr>
+                <tr>
+                  <th>Populasi</th>
+                  <td>${d.population.toLocaleString()}</td>
+                </tr>
+                <tr>
+                  <th>Wilayah</th>
+                  <td>${d.region}</td>
+                </tr>
+                <tr>
+                  <th>Subwilayah</th>
+                  <td>${subwilayah}</td>
+                </tr>
+                <tr>
+                  <th>Bahasa</th>
+                  <td>${bahasa}</td>
+                </tr>
+                <tr>
+                  <th>Mata Uang</th>
+                  <td>${mataUang}</td>
+                </tr>
+                <tr>
+                  <th>Koordinat</th>
+                  <td>${lat}, ${lon}</td>
+                </tr>
+              </table>
+            </div>
+          `;
+        })
+        .catch(function() {
+          result.innerHTML = `<p class="error">Negara tidak ditemukan. Coba masukkan nama negara lain.</p>`;
+        });
+    }
+  </script>
+</body>
+</html>
